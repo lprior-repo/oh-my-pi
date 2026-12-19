@@ -2826,6 +2826,7 @@ function createSubagentRunMonitor(args: RunMonitorArgs): SubagentRunMonitor {
 			if (
 				serving.selector === progress.resolvedModel &&
 				serving.modelIdentity === progress.resolvedModelIdentity &&
+				serving.upstreamModel === progress.upstreamModel &&
 				serving.thinkingLevel === progress.resolvedThinkingLevel &&
 				(progress.resolvedModelIsFallback ?? false) === isFallback &&
 				contextWindow === progress.contextWindow
@@ -2834,6 +2835,7 @@ function createSubagentRunMonitor(args: RunMonitorArgs): SubagentRunMonitor {
 			}
 			progress.resolvedModel = serving.selector;
 			progress.resolvedModelIdentity = serving.modelIdentity;
+			progress.upstreamModel = serving.upstreamModel;
 			progress.resolvedThinkingLevel = serving.thinkingLevel;
 			progress.resolvedModelIsFallback = isFallback;
 			progress.contextWindow = contextWindow;
@@ -3788,6 +3790,7 @@ async function finalizeRunResult(args: FinalizeRunArgs): Promise<SingleResult> {
 		modelRole,
 		resolvedModel: progress.resolvedModel,
 		resolvedModelIdentity: progress.resolvedModelIdentity,
+		upstreamModel: progress.upstreamModel,
 		resolvedThinkingLevel: progress.resolvedThinkingLevel,
 		resolvedModelIsFallback: progress.resolvedModelIsFallback,
 		resolvedModelRoute: progress.resolvedModelRoute,

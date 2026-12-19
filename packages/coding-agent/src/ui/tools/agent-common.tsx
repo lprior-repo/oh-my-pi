@@ -10,7 +10,7 @@ import { stripControl } from "@oh-my-pi/pi-tui/text/sanitize";
 import { replaceTabs, truncateMiddle, visibleWidth } from "@oh-my-pi/pi-tui/text/width";
 import { formatNumber } from "@oh-my-pi/pi-utils";
 import type { TspAgentProps } from "@oh-my-pi/pi-wire";
-import type { ConfiguredThinkingLevel } from "../../utils/render-utils";
+import { type ConfiguredThinkingLevel, FEED_MODEL_BADGE_WIDTH } from "../../utils/render-utils";
 
 /** The theme token an agent row's model chip colors its thinking dot with (`thinkingLow`); none when off. */
 export function thinkingToken(level: ConfiguredThinkingLevel | undefined): string | undefined {
@@ -39,6 +39,20 @@ export function ErrorText(props: { readonly message: string }): JSXNode {
 	if (body.includes("\n") && /^[{[]/.test(body))
 		return <code text={body} lang="json" tone="error" role="omp.tool.error" />;
 	return <text role="omp.tool.error" spans={[{ s: "error", t: body }]} wrap="word" />;
+}
+
+/** Prefer the actual route to a truncated alias when the badge cannot fit both. */
+export function agentModelLabel(agent: {
+	resolvedModelIdentity?: string;
+	resolvedModel?: string;
+	upstreamModel?: string;
+}): string | undefined {
+	const identity = agent.resolvedModelIdentity ?? agent.resolvedModel;
+	if (!identity || typeof agent.upstreamModel !== "string") return identity;
+	const served = cleanText(agent.upstreamModel).replace(/\s+/g, " ").trim();
+	if (!served) return identity;
+	const route = `${identity}→${served}`;
+	return visibleWidth(route) <= FEED_MODEL_BADGE_WIDTH ? route : served;
 }
 
 /** A subagent's resolved model as its row badges it. */

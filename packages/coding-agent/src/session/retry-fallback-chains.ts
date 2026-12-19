@@ -74,6 +74,8 @@ export interface ServingModel {
 	selector: string;
 	/** Provider/id including routing, with no added thinking suffix. */
 	modelIdentity?: string;
+	/** Distinct upstream reported by the last successful turn, never a selector. */
+	upstreamModel?: string;
 	/** Concrete thinking level captured with the attributed model. */
 	thinkingLevel?: ThinkingLevel;
 	/** Whether fallback routing, rather than the configured primary, owns it. */

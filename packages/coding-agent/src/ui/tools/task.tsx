@@ -27,7 +27,7 @@ import { shortenPath } from "../../utils/render-utils";
 import { stripGeneratedOutputNotice } from "../../tools/output-meta-format";
 import { AgentThreadNodes } from "../fleet/thread";
 import type { FleetView } from "../fleet/types";
-import { contextStats, ErrorText, NoteText, thinkingToken } from "./agent-common";
+import { agentModelLabel, contextStats, ErrorText, NoteText, thinkingToken } from "./agent-common";
 import type { ToolPresenter, ToolResult, ToolView, ToolViewState } from "./contract";
 import { registerToolPresenter } from "./registry";
 import {
@@ -181,7 +181,7 @@ function progressAgent(progress: AgentProgress, state: DescribeState, depth: num
 			agent={progress.agent || undefined}
 			task={task}
 			status={status}
-			model={progress.resolvedModelIdentity ?? progress.resolvedModel}
+			model={agentModelLabel(progress)}
 			thinking={thinkingToken(progress.resolvedThinkingLevel)}
 			tool={tool}
 			stats={{
@@ -242,7 +242,7 @@ function resultAgent(result: SingleResult, state: DescribeState, depth: number):
 			agent={result.agent || undefined}
 			task={taskSummary(result.description || result.assignment || result.task) || undefined}
 			status={status}
-			model={result.resolvedModelIdentity ?? result.resolvedModel}
+			model={agentModelLabel(result)}
 			thinking={thinkingToken(result.resolvedThinkingLevel)}
 			tool={null}
 			stats={{

@@ -1685,6 +1685,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 						progress.modelRole = nextProgress.modelRole ?? progress.modelRole;
 						progress.resolvedModel = nextProgress.resolvedModel;
 						progress.resolvedModelIdentity = nextProgress.resolvedModelIdentity;
+						progress.upstreamModel = nextProgress.upstreamModel;
 						progress.resolvedThinkingLevel = nextProgress.resolvedThinkingLevel;
 						progress.resolvedModelIsFallback = nextProgress.resolvedModel
 							? nextProgress.resolvedModelIsFallback
@@ -1792,6 +1793,7 @@ export class TaskTool implements AgentTool<TaskToolSchemaInstance, TaskToolDetai
 					progress.modelRole = singleResult?.modelRole ?? progress.modelRole;
 					progress.advisor = singleResult?.advisor ?? progress.advisor;
 					progress.resolvedModelRoute = singleResult?.resolvedModelRoute ?? progress.resolvedModelRoute;
+					progress.upstreamModel = singleResult?.upstreamModel;
 					if (singleResult?.resolvedModel) {
 						progress.resolvedModel = singleResult.resolvedModel;
 						progress.resolvedModelIdentity = singleResult.resolvedModelIdentity;

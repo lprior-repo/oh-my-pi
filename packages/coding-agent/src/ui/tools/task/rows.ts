@@ -28,7 +28,7 @@ import {
 	shortenPath,
 	shortenToolArgumentPaths,
 } from "../../../utils/render-utils";
-import { feedModel, feedModelBadge } from "../agent-common";
+import { agentModelLabel, feedModel, feedModelBadge } from "../agent-common";
 import {
 	COLLAPSED_AGENT_LIMIT,
 	MAX_NESTED_DEPTH,
@@ -183,15 +183,14 @@ function agentTypeBadge(cx: RowContext, agent: string | undefined): Seg[] {
  */
 function modelBadge(
 	cx: RowContext,
-	agent: Pick<AgentProgress, "resolvedModel" | "resolvedModelIdentity" | "resolvedThinkingLevel" | "advisor">,
+	agent: Pick<
+		AgentProgress,
+		"resolvedModel" | "resolvedModelIdentity" | "upstreamModel" | "resolvedThinkingLevel" | "advisor"
+	>,
 	width: number,
 ): Seg[] {
 	if (!isFeedModelBadgeEnabled()) return [];
-	const model = feedModel(
-		agent.resolvedModelIdentity ?? agent.resolvedModel,
-		agent.resolvedThinkingLevel,
-		agent.advisor,
-	);
+	const model = feedModel(agentModelLabel(agent), agent.resolvedThinkingLevel, agent.advisor);
 	const badge = model && feedModelBadge(cx.glyph, model, Math.min(FEED_MODEL_BADGE_WIDTH, width));
 	if (!badge) return [];
 	const out: Seg[] = [];

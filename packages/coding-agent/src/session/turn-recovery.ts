@@ -113,6 +113,7 @@ import { getLatestCompactionEntry } from "./session-context";
 import { type CustomMessageEntry, EPHEMERAL_MODEL_CHANGE_ROLE, type SessionEntry } from "./session-entries";
 import type { SessionManager } from "./session-manager";
 import { isUserQueuedMessage } from "./queued-messages";
+import { detectServedModelMismatch } from "./transcript/served-model-marker";
 import { sameMessageContent, sessionMessagePersistenceKey } from "./turn-persistence";
 import { journalJudgmentUsage } from "../judgment";
 import { classifyUnexpectedStop, isUnexpectedStopCandidate } from "./unexpected-stop-classifier";
@@ -817,6 +818,7 @@ export class TurnRecovery {
 				attribution: {
 					selector: formatRetryFallbackSelector(model, level),
 					modelIdentity: formatModelStringWithRouting(model),
+					upstreamModel: detectServedModelMismatch(message)?.served,
 					thinkingLevel: level,
 					isFallback: this.#fallbackRouted,
 					contextWindow: model.contextWindow,

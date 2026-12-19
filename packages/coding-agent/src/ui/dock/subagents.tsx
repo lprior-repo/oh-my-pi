@@ -24,6 +24,7 @@ import { toolIntentLabel } from "@oh-my-pi/pi-wire";
 import type { ObservableSession } from "../../task/session-observer-registry";
 import { isWaitingOnOwnWork, labelEchoesHandle } from "../../task/task-details";
 import { HomeTextMemo, shortenEmbeddedPaths, shortenToolArgumentPaths } from "../../utils/render-utils";
+import { agentModelLabel } from "../tools/agent-common";
 import "../styles/dock";
 
 /** The tool call a live-preview row shows. */
@@ -155,7 +156,7 @@ export function subagentEntries(sessions: readonly ObservableSession[], modelBad
 		const assignment = distinct ? undefined : (progress?.assignment ?? progress?.task)?.trim();
 		const preview =
 			assignment && !labelEchoesHandle(session.id, assignment) ? assignmentPreviews.get(assignment) : undefined;
-		const identity = progress?.resolvedModelIdentity ?? progress?.resolvedModel;
+		const identity = modelBadge && progress ? agentModelLabel(progress) : undefined;
 		const agent = session.agent ?? progress?.agent;
 		const call = previewCall(session);
 		out.push({
@@ -163,7 +164,7 @@ export function subagentEntries(sessions: readonly ObservableSession[], modelBad
 			...(agent ? { agent } : {}),
 			...(distinct ? { description: distinct } : {}),
 			...(preview ? { preview } : {}),
-			...(modelBadge && identity
+			...(identity
 				? {
 						model: {
 							identity,

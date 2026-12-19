@@ -20,22 +20,26 @@ export interface ServedModelMismatch {
  * textually: a snapshot suffix (`claude-haiku-4-5` → `claude-haiku-4-5-20251001`)
  * or a gateway prefix (`anthropic/claude-opus-5`) is the same model, while a
  * different family or revision (`claude-opus-5` → `claude-haiku-4-5`) is a
- * substitution. Ids either side cannot classify — Anthropic's internal A/B
- * codenames (`numbat-v6-…`) show up as served ids on first-party traffic —
- * are unverifiable, not mismatches, so they yield `undefined`.
+ * substitution. A known request paired with an opaque internal codename is
+ * unverifiable. For unclassified chat-completions aliases, however, the
+ * response id is the only way to see which route answered.
  */
 export function detectServedModelMismatch(message: AssistantMessage): ServedModelMismatch | undefined {
 	const served = message.upstreamModel;
 	if (!served || served === message.model) return undefined;
 	const requested = classifyModel(message.provider, message.model, { lenient: true });
-	const actual = classifyModel(message.provider, served, { lenient: true });
-	if (requested.class === "unknown" || actual.class === "unknown") return undefined;
-	if (
-		requested.class === actual.class &&
-		requested.family === actual.family &&
-		(requested.revision === undefined || actual.revision === undefined || requested.revision === actual.revision)
-	) {
-		return undefined;
+	if (requested.class === "unknown") {
+		if (message.api !== "openai-completions") return undefined;
+	} else {
+		const actual = classifyModel(message.provider, served, { lenient: true });
+		if (actual.class === "unknown") return undefined;
+		if (
+			requested.class === actual.class &&
+			requested.family === actual.family &&
+			(requested.revision === undefined || actual.revision === undefined || requested.revision === actual.revision)
+		) {
+			return undefined;
+		}
 	}
 	return {
 		requested: message.model,

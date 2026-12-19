@@ -258,6 +258,14 @@ describe("subagent HUD lines", () => {
 			expect(withoutAdvisor).not.toContain(symbol("icon.advisor"));
 		});
 
+		it("shows a router's answer without clipping the concrete model behind a long alias", () => {
+			const route = { resolvedModelIdentity: "gateway/auto", upstreamModel: "model-a" };
+			const session = agent("Worker", route);
+			expect(render([session])).toContain("gateway/auto→model-a Worker");
+			session.progress = makeProgress({ id: "Worker", ...route, upstreamModel: "deepseek-v4.1-flash-1017" });
+			expect(render([session])).toContain("deepseek-v4.1-flash-1017 Worker");
+		});
+
 		it("keeps metadata hidden when disabled or settings have not initialized", () => {
 			const sessions = [agent("HiddenBadge", badged, { description: "Inspect rendering" })];
 			cfgTaskShowResolvedModelBadge.override(Settings.instance, false);

@@ -1558,6 +1558,7 @@ const streamOpenAICompletionsOnce = (
 					return this;
 				},
 			};
+			let reportedModel: string | undefined;
 			for await (const chunk of billingWaitAwareStream) {
 				if (!chunk || typeof chunk !== "object") continue;
 				// Rate-limit/overload bodies sent inside an HTTP 200 stream (Azure,
@@ -1587,6 +1588,13 @@ const streamOpenAICompletionsOnce = (
 				// OpenAI documents ChatCompletionChunk.id as the unique chat completion identifier,
 				// and each chunk in a streamed completion carries the same id.
 				output.responseId ||= chunk.id;
+
+				// Keep the first concrete route. A signed thinking block, when
+				// available, identifies the serving model more reliably than the envelope.
+				if (!reportedModel && typeof chunk.model === "string" && chunk.model !== output.model) {
+					const id = chunk.model.trim();
+					if (id && id !== output.model && !/\p{Cc}/u.test(id)) reportedModel = id;
+				}
 
 				// Aggregators (OpenRouter, Vercel AI Gateway, …) report the upstream
 				// provider that actually served the request via a top-level `provider`
@@ -1956,6 +1964,8 @@ const streamOpenAICompletionsOnce = (
 				)
 					break;
 			}
+
+			if (reportedModel) output.upstreamModel ??= reportedModel;
 
 			if (streamMarkupHealing) {
 				applyHealing(streamMarkupHealing.flush());

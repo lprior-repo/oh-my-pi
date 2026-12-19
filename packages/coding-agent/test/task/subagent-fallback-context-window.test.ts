@@ -69,7 +69,13 @@ describe("subagent context window after a model swap", () => {
 			prompt: async () => {
 				activeModel = fallback;
 				session.model = fallback;
-				await recovery.onAssistantSettledSuccessfully(servedTurn);
+				await recovery.onAssistantSettledSuccessfully({
+					...servedTurn,
+					api: "openai-completions",
+					provider: fallback.provider,
+					model: fallback.id,
+					upstreamModel: "claude-opus-5",
+				});
 				emit({
 					type: "retry_fallback_succeeded",
 					model: "openai-codex/gpt-6-sol",
@@ -100,6 +106,8 @@ describe("subagent context window after a model swap", () => {
 
 		expect(result.resolvedModelIdentity).toBe("openai-codex/gpt-6-sol");
 		expect(result.contextWindow).toBe(500_000);
+		expect(result.upstreamModel).toBe("claude-opus-5");
+		expect(snapshots.at(-1)?.upstreamModel).toBe("claude-opus-5");
 		// The hub polls streamed progress, not just the settled result.
 		expect(
 			snapshots.findLast(snapshot => snapshot.resolvedModelIdentity === "openai-codex/gpt-6-sol")?.contextWindow,

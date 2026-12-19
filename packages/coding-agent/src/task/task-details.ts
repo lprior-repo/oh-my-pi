@@ -230,6 +230,8 @@ export interface AgentProgress extends WireAgentProgress {
 	modelRole?: string;
 	/** Provider/id including routing, with no added thinking suffix. */
 	resolvedModelIdentity?: string;
+	/** Distinct upstream reported by the last successful turn. */
+	upstreamModel?: string;
 	/** Explicit thinking metadata; never inferred from the model identity. */
 	resolvedThinkingLevel?: ConfiguredThinkingLevel;
 	/** True when {@link resolvedModel} is the target of an active retry fallback (not the originally configured model). Lets observer-only UIs (collab guests, Agent Hub rows with no live session) flag the fallback and keep the provider. */
@@ -336,6 +338,8 @@ export interface SingleResult {
 	resolvedModel?: string;
 	/** Retains the unambiguous identity from {@link AgentProgress.resolvedModelIdentity}. */
 	resolvedModelIdentity?: string;
+	/** Distinct upstream reported by the last successful turn. */
+	upstreamModel?: string;
 	/** Retains {@link AgentProgress.resolvedThinkingLevel} after settlement. */
 	resolvedThinkingLevel?: ConfiguredThinkingLevel;
 	/** True when {@link resolvedModel} is the target of an active retry fallback. Mirrors {@link AgentProgress.resolvedModelIsFallback} onto the settled result. */
